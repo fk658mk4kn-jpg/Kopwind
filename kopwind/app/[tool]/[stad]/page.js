@@ -18,7 +18,7 @@ import { kies } from "@/lib/i18n/locale";
 import StemPeiling from "@/components/StemPeiling";
 import AdSlot from "@/components/AdSlot";
 import ServerAntwoord from "@/components/ServerAntwoord";
-import { stadIndexeerbaar, NOINDEX } from "@/lib/seo/indexering";
+import { stadIndexeerbaar, stadMetLiveAntwoord, NOINDEX } from "@/lib/seo/indexering";
 
 /**
  * Programmatische stadpagina (§9): de live tool bovenaan, vooraf ingesteld
@@ -28,10 +28,11 @@ import { stadIndexeerbaar, NOINDEX } from "@/lib/seo/indexering";
  */
 
 export const dynamicParams = false;
-// v3.27.0: van 24 uur naar 30 minuten, want het server-antwoordblok
-// draagt nu een live verdict. ISR ververst per pagina on-demand, dus
-// alleen bezochte pagina's kosten een weer-call.
-export const revalidate = 1800;
+// v3.41.0: statisch. Was 30 minuten voor de hele route (v3.27.0), wat met
+// ruim tweeduizend stadpagina's en crawlers boven de Vercel-grens van
+// 200.000 ISR Writes per 30 dagen uitkwam. Alleen de 100 kernpagina's met
+// het live server-antwoord verversen nog, elke drie uur (ServerAntwoord).
+export const revalidate = false;
 
 export function generateStaticParams() {
   const params = [];
@@ -113,7 +114,7 @@ export default function StadPagina({ params }) {
         <h1>{t.h1}</h1>
         {/* v3.27.0: het antwoord in de server-HTML, direct onder de H1
             (audit plus akkoord eigenaar). Faalt stil naar niets. */}
-        <ServerAntwoord tool={tool} stad={stad} />
+        {stadMetLiveAntwoord(tool.id, stad.slug) && <ServerAntwoord tool={tool} stad={stad} />}
         <p>{basis}</p>
       </section>
 

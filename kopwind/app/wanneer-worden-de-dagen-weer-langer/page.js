@@ -4,8 +4,11 @@ import { IS_EN } from "@/lib/i18n/locale";
 import {
   vandaag, plusDagen, daglengte, zonTijden, tijdTekst, duurTekst, datumTekst, seizoenDatum, dagenTussen, vergelijk,
 } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 const BILT = [52.1, 5.18];
 const lengte = (d) => daglengte(d, ...BILT);
@@ -44,7 +47,8 @@ export function generateMetadata() {
   };
 }
 
-export default function DagenLangerPagina() {
+export default async function DagenLangerPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const k = keerpunten(nu);

@@ -1,6 +1,10 @@
 import { haalHourly } from "@/lib/server/externe";
 import { BASIS_VELDEN } from "@/lib/engine/weerbasis";
-import { bouwStadAntwoord, nuInNederland, fmtStempel } from "@/lib/steden/serverAntwoord";
+import { bouwStadAntwoord, nuInNederland, fmtDatumStempel } from "@/lib/steden/serverAntwoord";
+import { verversNa } from "@/lib/server/verversing";
+
+/** v3.41.0: van een half uur (hele route) naar drie uur, alleen voor de kernpagina's. */
+export const VERVERS_SERVER_ANTWOORD = 3 * 3600;
 import { kies } from "@/lib/i18n/locale";
 
 /**
@@ -12,14 +16,19 @@ import { kies } from "@/lib/i18n/locale";
  *
  * Robuust by design: een timeout van vier seconden en elke fout geeft
  * null terug, dan rendert de pagina gewoon zonder blok (zoals voor
- * deze versie). ISR ververst het blok per pagina (zie revalidate op
- * de route); het tijdstempel maakt de leeftijd eerlijk.
+ * deze versie). Sinds v3.41.0 ververst het blok elke drie uur en alleen
+ * op de kernpagina's (zie stadMetLiveAntwoord); het tijdstempel met datum
+ * maakt de leeftijd eerlijk. verversNa staat voor de weeraanroep, zodat
+ * ook een pagina waarvan de aanroep mislukte later opnieuw probeert.
  */
 export default async function ServerAntwoord({ tool, stad }) {
+  await verversNa(VERVERS_SERVER_ANTWOORD);
   let hourly = null;
   try {
     hourly = await Promise.race([
-      haalHourly(stad.lat, stad.lon, tool.weerVelden ?? BASIS_VELDEN, 2),
+      haalHourly(stad.lat, stad.lon, tool.weerVelden ?? BASIS_VELDEN, 2, {
+        next: { revalidate: VERVERS_SERVER_ANTWOORD },
+      }),
       new Promise((_, weiger) => setTimeout(() => weiger(new Error("timeout")), 4000)),
     ]);
   } catch {
@@ -38,8 +47,8 @@ export default async function ServerAntwoord({ tool, stad }) {
       {antwoord.metric && <p className="stad-antwoord-metric">{antwoord.metric}</p>}
       <p className="stad-antwoord-noot">
         {kies({
-          nl: `Live berekend om ${fmtStempel(nu)} op standaardinstellingen; de check hieronder rekent met jouw voorkeuren.`,
-          en: `Calculated live at ${fmtStempel(nu)} on default settings; the check below uses your own preferences.`,
+          nl: `Berekend op ${fmtDatumStempel(nu, "nl")} op standaardinstellingen; de check hieronder rekent live met jouw voorkeuren.`,
+          en: `Calculated on ${fmtDatumStempel(nu, "en")} on default settings; the check below runs live with your own preferences.`,
         })}
       </p>
     </div>

@@ -3152,3 +3152,50 @@ geeft 400-fouten op scriptbestanden en lijkt op een hydratiefout.
 groen, 215 pagina's zonder overloop of scriptfouten, nul stadpagina's met
 ruwe linknotatie, alle hoofdsecties even breed (144 tot 1136 pixels bij
 1280).
+
+## Run 22 (2026-12-14, v3.41.0 "Bora"): verbruik onder de Vercel-grens
+
+**Waarom:** Vercel meldde "Exceeded free resources": ISR Writes 216K van
+200K in de laatste 30 dagen op het Hobby-plan, volledig van dit project.
+Op Hobby kan een overschrijding het hele team stilleggen, dus ook de
+andere sites in hetzelfde Vercel-team. Daarnaast faalde
+/[tool]/opengraph-image bij elke aanroep.
+
+**Oorzaken:** revalidate stond per route. De stadroute (ruim 2.100
+pagina's) ververste elk half uur sinds v3.27.0, de toolroute en 22
+datumpagina's elk uur. Elke aanvraag van een crawler op een verlopen
+pagina gaf een nieuwe opbouw van ongeveer 70 kB HTML plus RSC. In het
+venster van 12 uur in Observability: 593 tijdgebonden verversingen,
+1,3K Write Units. De OG-afbeelding per check draaide als functie en las
+het lettertype van een pad dat niet in de bundel zat.
+
+**Aanpak:** verversing per pagina. Routes staan op revalidate false; een
+pagina die echt live inhoud heeft, roept tijdens het renderen
+verversNa(seconden) of verversNaMiddernacht() aan (unstable_cache met
+revalidate), en Next neemt de laagste waarde per pagina over in de
+prerender-manifest. Gecontroleerd in .next/prerender-manifest.json:
+2.000 stadpagina's false, 100 kernpagina's 10800, 38 aftellers en 22
+datumpagina's tot middernacht, 72 toolpagina's false, 110
+OG-afbeeldingen statisch.
+
+**Afweging:** het live server-antwoord (v3.27.0) staat nu alleen nog op
+de 100 kernpagina's (INDEX_CHECKS maal INDEX_STEDEN). Op de andere
+stadpagina's rekent de live check in de browser zoals altijd; alleen
+het vooraf berekende blok bovenaan ontbreekt daar. Terugdraaien kan per
+pagina via stadMetLiveAntwoord in lib/seo/indexering.js; houd dan de
+rekensom hieronder in de gaten.
+
+**Rekensom (bovengrens, elke pagina maximaal vaak gecrawld):** 100
+kernpagina's x 8 per dag x 30 x 2,2 units = 53K; 60 middernachtpagina's
+plus home ongeveer 6K; noorderlicht 6K; van-naar eenmalig per paar.
+Samen rond 65K van de 200K. In de praktijk veel lager.
+
+**Let op bij lokaal testen:** api.open-meteo.com was in de bouwomgeving
+niet bereikbaar. Het server-antwoord is daarom getest met een
+fetch-mock via NODE_OPTIONS=--import; met de mock staat het blok op
+precies 100 pagina's, met datum in het stempel.
+
+**Verificatie:** 286 tests groen, NL- en EN-build groen, next start:
+home, toolpagina, kern- en gewone stadpagina, aftelpagina, weeknummer,
+twee van-naar-routes 200, onbekend pad 404, OG-afbeeldingen 200 als
+PNG met het juiste lettertype.

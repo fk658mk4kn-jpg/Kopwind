@@ -26,6 +26,7 @@ import { stadAnker } from "@/lib/steden/stadTemplates";
 import { IS_EN } from "@/lib/i18n/locale";
 import { alleAftelSlugs, vindAfteller, aftelMeta } from "@/lib/aftellen";
 import AftelPagina from "@/components/aftellen/AftelPagina";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
 /**
  * Dynamische toolpagina uit het register (§6): de tool bovenaan, de
@@ -33,9 +34,10 @@ import AftelPagina from "@/components/aftellen/AftelPagina";
  */
 
 export const dynamicParams = false;
-// v3.35.0: van 24 uur naar een uur, want de aftelpagina's dragen de
-// telling van vandaag in de server-HTML en in de title.
-export const revalidate = 3600;
+// v3.35.0: een uur, want de aftelpagina's dragen de telling van vandaag in
+// de server-HTML en in de title. v3.41.0: de route is statisch; alleen de
+// aftelpagina's verversen, precies bij de eerste aanvraag na middernacht.
+export const revalidate = false;
 
 export function generateStaticParams() {
   return [
@@ -86,9 +88,12 @@ export function generateMetadata({ params }) {
   };
 }
 
-export default function ToolPagina({ params }) {
+export default async function ToolPagina({ params }) {
   const afteller = IS_EN ? null : vindAfteller(params.tool);
-  if (afteller) return <AftelPagina afteller={afteller} />;
+  if (afteller) {
+    await verversNaMiddernacht();
+    return <AftelPagina afteller={afteller} />;
+  }
 
   const categorie = vindCategorie(params.tool);
   if (categorie) return <Storefront categorie={categorie} />;

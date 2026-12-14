@@ -18,7 +18,10 @@ import { IS_EN } from "@/lib/i18n/locale";
  */
 
 export const dynamicParams = true;
-export const revalidate = 86400;
+// v3.41.0: statisch (was 24 uur). De pagina heeft geen live server-inhoud;
+// de fietscheck rekent in de browser. Paren buiten de vooraf gebouwde set
+// worden bij de eerste aanvraag gemaakt en daarna bewaard tot de deploy.
+export const revalidate = false;
 
 export function generateStaticParams() {
   if (IS_EN) return [];

@@ -6,6 +6,12 @@
 
 export const VERSIES = [
   {
+    versie: "3.41.0",
+    codenaam: "Bora",
+    datum: "2026-12-14",
+    zin: "Achter de schermen zuiniger. De stadpagina's zijn voortaan vaste pagina's; alleen de honderd meest gezochte combinaties van stad en check tonen bovenaan een vooraf berekend antwoord, nu met datum erbij. Tellers en kalenderpagina's springen om middernacht om. De deelafbeelding per check werkt weer.",
+  },
+  {
     versie: "3.40.1",
     codenaam: "Sirocco",
     datum: "2026-11-15",

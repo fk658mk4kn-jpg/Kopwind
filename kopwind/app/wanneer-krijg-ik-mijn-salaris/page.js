@@ -4,8 +4,11 @@ import SalarisRekenaar from "@/components/reken/SalarisRekenaar";
 import { IS_EN } from "@/lib/i18n/locale";
 import { salarisDatum } from "@/lib/geld";
 import { vandaag, dagenTussen, datumTekst, vergelijk } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 function volgende(nu) {
   let d = salarisDatum(nu.j, nu.m);
@@ -24,7 +27,8 @@ export function generateMetadata() {
   };
 }
 
-export default function SalarisPagina() {
+export default async function SalarisPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const d = volgende(nu);

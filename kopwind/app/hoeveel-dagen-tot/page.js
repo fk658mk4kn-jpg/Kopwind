@@ -9,12 +9,15 @@ import { IS_EN } from "@/lib/i18n/locale";
 import { AFTELLERS, GROEPEN, volgende, AFTEL_HUB_PAD } from "@/lib/aftellen";
 import { AFTEL_HUB } from "@/content/aftellen";
 import { REKENHULPEN } from "@/lib/rekenhulpen";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
 /**
  * Verzamelpagina van alle aftellers (v3.35.0): een vrije datumcalculator
  * plus elke teller per groep met de stand van vandaag. Alleen NL.
  */
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export const metadata = IS_EN
   ? {}
@@ -37,7 +40,8 @@ function stand(a) {
   return `${m.dagen} ${m.dagen === 1 ? "dag" : "dagen"}`;
 }
 
-export default function AftelHub() {
+export default async function AftelHub() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const faqJsonLd = {
     "@context": "https://schema.org",

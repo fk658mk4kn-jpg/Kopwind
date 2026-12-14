@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { TOESLAG_DATA, volgendeToeslag } from "@/lib/geld";
 import { vandaag, uitSleutel, dagenTussen, datumTekst, sleutel } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -19,7 +22,8 @@ export function generateMetadata() {
   };
 }
 
-export default function ToeslagPagina() {
+export default async function ToeslagPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const v = volgendeToeslag(nu);

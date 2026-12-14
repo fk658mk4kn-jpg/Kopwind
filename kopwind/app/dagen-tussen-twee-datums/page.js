@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import DatumVerschil from "@/components/reken/DatumVerschil";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, sleutel, ymd } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export const metadata = IS_EN
   ? {}
@@ -15,7 +18,8 @@ export const metadata = IS_EN
       alternates: { canonical: "/dagen-tussen-twee-datums" },
     };
 
-export default function DagenTussenPagina() {
+export default async function DagenTussenPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   return (

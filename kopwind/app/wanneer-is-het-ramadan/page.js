@@ -5,8 +5,11 @@ import { huidigeRamadan } from "@/lib/ramadan";
 import {
   vandaag, sleutel, uitSleutel, dagenTussen, plusDagen, datumTekst, zonTijden, tijdTekst,
 } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -22,7 +25,8 @@ export function generateMetadata() {
   };
 }
 
-export default function RamadanPagina() {
+export default async function RamadanPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const r = huidigeRamadan(sleutel(nu));

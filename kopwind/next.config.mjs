@@ -6,6 +6,14 @@ const isEn = process.env.NEXT_PUBLIC_SITE_LOCALE === "en";
 // alles onder /en door naar dat project via EN_ZONE_URL (multi-zone).
 const nextConfig = {
   reactStrictMode: true,
+  // v3.41.0: het OG-lettertype altijd meenemen in functiebundels, voor het
+  // geval een OG-afbeelding toch live wordt gemaakt.
+  experimental: {
+    outputFileTracingIncludes: {
+      "/**/opengraph-image": ["./assets/og/**/*"],
+      "/opengraph-image": ["./assets/og/**/*"],
+    },
+  },
   basePath: isEn ? "/en" : undefined,
   async headers() {
     // Content Security Policy: eigen origin plus de enige externe bronnen

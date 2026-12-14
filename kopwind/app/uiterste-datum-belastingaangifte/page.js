@@ -4,8 +4,11 @@ import AftelTeller from "@/components/aftellen/AftelTeller";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, ymd, dagenTussen, datumTekst, amsterdamTijdstip } from "@/lib/aftellen/datums";
 import { aangifteFase } from "@/lib/belasting";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -17,7 +20,8 @@ export function generateMetadata() {
   };
 }
 
-export default function BelastingPagina() {
+export default async function BelastingPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const f = aangifteFase(nu);

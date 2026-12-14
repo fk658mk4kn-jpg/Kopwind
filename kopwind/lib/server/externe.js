@@ -76,14 +76,14 @@ async function orsCall(coordinates, key, metAlternatieven) {
  * (whitelist in lib/engine/weather.js); standaard is de fiets-set zodat
  * bestaande aanroepen ongewijzigd blijven.
  */
-export async function haalHourly(lat, lon, velden = STANDAARD_VELDEN, dagen = 4) {
+export async function haalHourly(lat, lon, velden = STANDAARD_VELDEN, dagen = 4, fetchOpties) {
   const v = valideerVelden(velden).join(",");
   const d = Math.min(7, Math.max(1, Number(dagen) || 4));
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&hourly=${encodeURIComponent(v)}` +
     `&wind_speed_unit=kmh&timezone=Europe%2FAmsterdam&forecast_days=${d}`;
-  const res = await fetch(url);
+  const res = fetchOpties ? await fetch(url, fetchOpties) : await fetch(url);
   if (!res.ok) throw new Error(`Open-Meteo gaf ${res.status}`);
   const data = await res.json();
   return data.hourly;

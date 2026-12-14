@@ -2,8 +2,11 @@ import { notFound } from "next/navigation";
 import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, ymd, dagenTussen, datumTekst } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -24,7 +27,8 @@ const MAG = [
   ["Illegaal vuurwerk, zoals cobra's", "Verboden"],
 ];
 
-export default function VuurwerkPagina() {
+export default async function VuurwerkPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const oud = nu.m === 1 && nu.d === 1 ? nu : ymd(nu.j, 12, 31);

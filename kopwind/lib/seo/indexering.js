@@ -44,3 +44,14 @@ export function routeIndexeerbaar(beperkt = stadIndexBeperkt()) {
 }
 
 export const NOINDEX = { index: false, follow: true };
+
+/**
+ * v3.41.0: alleen deze kernpagina's (INDEX_CHECKS maal INDEX_STEDEN, 100
+ * stuks) dragen het live server-antwoord en verversen daarvoor elke drie
+ * uur. De andere stadpagina's zijn statisch tot de volgende deploy; de
+ * live check in de browser blijft daar gewoon werken. Los van de
+ * schakelaar STAD_INDEX_BEPERKT: dit gaat over verbruik, niet over SEO.
+ */
+export function stadMetLiveAntwoord(toolId, stadSlug) {
+  return INDEX_CHECKS.includes(toolId) && INDEX_STEDEN.includes(stadSlug);
+}

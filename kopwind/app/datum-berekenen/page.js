@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import DatumRekenaar from "@/components/reken/DatumRekenaar";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, plusDagen, datumTekst, sleutel } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 const STAPPEN = [7, 14, 30, 60, 90, 100, 180, 365];
 
@@ -18,7 +21,8 @@ export function generateMetadata() {
   };
 }
 
-export default function DatumPagina() {
+export default async function DatumPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   return (

@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import DagZoeker from "@/components/reken/DagZoeker";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, dagVanJaar, dagenInJaar, datumTekst, sleutel } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -16,7 +19,8 @@ export function generateMetadata() {
   };
 }
 
-export default function DagVanJaarPagina() {
+export default async function DagVanJaarPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const d = vandaag();
   const n = dagVanJaar(d);

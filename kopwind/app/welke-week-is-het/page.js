@@ -5,8 +5,11 @@ import { IS_EN } from "@/lib/i18n/locale";
 import {
   vandaag, isoWeek, maandagVanWeek, wekenInJaar, plusDagen, datumTekst, sleutel, MAAND_NAMEN,
 } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -53,7 +56,8 @@ function JaarTabel({ jaar, huidig }) {
   );
 }
 
-export default function WeekPagina() {
+export default async function WeekPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const dag = vandaag();
   const w = isoWeek(dag);

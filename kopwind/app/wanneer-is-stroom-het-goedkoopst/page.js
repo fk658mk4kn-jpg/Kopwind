@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, dagNaam, zonTijden, tijdTekst, datumTekst } from "@/lib/aftellen/datums";
 import { huidigSeizoen } from "@/lib/seizoen";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -31,7 +34,8 @@ const SEIZOEN_ZIN = {
   herfst: "In de herfst wordt het middagdal kleiner. Op winderige dagen kan de prijs de hele dag laag zijn.",
 };
 
-export default function StroomPagina() {
+export default async function StroomPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const dag = vandaag();
   const z = zonTijden(dag, 52.1, 5.18);

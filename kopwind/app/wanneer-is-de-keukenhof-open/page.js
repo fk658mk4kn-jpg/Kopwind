@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { huidigeKeukenhof } from "@/lib/evenementen";
 import { vandaag, sleutel, uitSleutel, dagenTussen, datumTekst } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -18,7 +21,8 @@ export function generateMetadata() {
   };
 }
 
-export default function KeukenhofPagina() {
+export default async function KeukenhofPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const k = huidigeKeukenhof(sleutel(nu));

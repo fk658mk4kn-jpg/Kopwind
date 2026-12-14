@@ -5,8 +5,11 @@ import { IS_EN } from "@/lib/i18n/locale";
 import { VAKANTIE_DATA } from "@/lib/aftellen/vakanties";
 import { vindAftellerOpId } from "@/lib/aftellen";
 import { vandaag, uitSleutel, datumTekst, vergelijk } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 const VOLGORDE = [
   { sleutel: "herfst", naam: "Herfstvakantie", teller: "herfstvakantie" },
@@ -50,7 +53,8 @@ export function generateMetadata() {
 
 const kort = (s) => datumTekst(uitSleutel(s), { metJaar: false });
 
-export default function VakantiePagina() {
+export default async function VakantiePagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   return (

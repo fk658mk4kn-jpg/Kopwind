@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import VakantiegeldRekenaar from "@/components/reken/VakantiegeldRekenaar";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, ymd, dagenTussen, datumTekst, vergelijk } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 function doel(nu) {
   const dit = ymd(nu.j, 5, 31);
@@ -21,7 +24,8 @@ export function generateMetadata() {
   };
 }
 
-export default function VakantiegeldPagina() {
+export default async function VakantiegeldPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const d = doel(nu);

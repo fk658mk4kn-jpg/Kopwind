@@ -2,8 +2,10 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { HUB_NAAM, WINDSTRIP_DEMO } from "@/lib/brand";
-import { vindTool } from "@/lib/tools";
-import { vindAfteller, vraagVan } from "@/lib/aftellen";
+import { vindTool, alleToolSlugs } from "@/lib/tools";
+import { CATEGORIEEN } from "@/lib/categorieen";
+import { IS_EN } from "@/lib/i18n/locale";
+import { vindAfteller, vraagVan, alleAftelSlugs } from "@/lib/aftellen";
 import { kleurDivergerend } from "@/lib/engine/kleuren";
 
 /**
@@ -15,13 +17,41 @@ export const runtime = "nodejs";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// v3.41.0: alle afbeeldingen worden bij de build gemaakt (dezelfde set als
+// app/[tool]/page.js), zodat er bij een bezoek geen functie meer draait.
+// Tot v3.40.1 draaide dit live en faalde elke aanroep (100 procent fouten
+// in Vercel), omdat het lettertype niet in de functiebundel zat.
+export const dynamicParams = false;
+export function generateStaticParams() {
+  return [
+    ...alleToolSlugs().map((slug) => ({ tool: slug })),
+    ...CATEGORIEEN.map((c) => ({ tool: c.slug })),
+    ...(IS_EN ? [] : alleAftelSlugs().map((slug) => ({ tool: slug }))),
+  ];
+}
+
+const FONT_PADEN = [
+  path.join(process.cwd(), "assets", "og", "BricolageGrotesque-700.woff"),
+  path.join(process.cwd(), "kopwind", "assets", "og", "BricolageGrotesque-700.woff"),
+];
+
+/** Het lettertype, of null: zonder lettertype valt de afbeelding terug op de standaardletter in plaats van te falen. */
+async function laadFont() {
+  for (const p of FONT_PADEN) {
+    try {
+      return await readFile(p);
+    } catch {
+      // volgende pad proberen
+    }
+  }
+  return null;
+}
+
 export default async function Image({ params }) {
   const tool = vindTool(params.tool);
   const afteller = tool ? null : vindAfteller(params.tool);
   const vraag = tool?.korteVraag ?? (afteller ? vraagVan(afteller) : HUB_NAAM);
-  const font = await readFile(
-    path.join(process.cwd(), "assets", "og", "BricolageGrotesque-700.woff")
-  );
+  const font = await laadFont();
   return new ImageResponse(
     (
       <div
@@ -33,7 +63,7 @@ export default async function Image({ params }) {
           justifyContent: "center",
           background: "#1B2733",
           padding: "72px 80px",
-          fontFamily: "Bricolage",
+          fontFamily: font ? "Bricolage" : undefined,
         }}
       >
         <div style={{ display: "flex", fontSize: 34, color: "#C9D6E2" }}>
@@ -75,7 +105,7 @@ export default async function Image({ params }) {
     ),
     {
       ...size,
-      fonts: [{ name: "Bricolage", data: font, weight: 700, style: "normal" }],
+      ...(font ? { fonts: [{ name: "Bricolage", data: font, weight: 700, style: "normal" }] } : {}),
     }
   );
 }

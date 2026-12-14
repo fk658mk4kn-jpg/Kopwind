@@ -44,3 +44,14 @@ export function nuInNederland() {
 export function fmtStempel(nu) {
   return `${String(nu.getHours()).padStart(2, "0")}:${String(nu.getMinutes()).padStart(2, "0")}`;
 }
+
+const MAANDEN_NL = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
+const MAANDEN_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Datum plus tijd, omdat het blok sinds v3.41.0 tot drie uur oud kan zijn. */
+export function fmtDatumStempel(nu, taal = "nl") {
+  const maand = (taal === "en" ? MAANDEN_EN : MAANDEN_NL)[nu.getMonth()];
+  return taal === "en"
+    ? `${nu.getDate()} ${maand} at ${fmtStempel(nu)}`
+    : `${nu.getDate()} ${maand} om ${fmtStempel(nu)}`;
+}

@@ -5,6 +5,12 @@
 
 export const VERSIES = [
   {
+    versie: "3.41.0",
+    codenaam: "Bora",
+    datum: "2026-12-14",
+    zin: "Leaner behind the scenes. City pages are now fixed pages; only the hundred most searched city and check combinations show a precomputed answer at the top, now with the date. The share image per check works again.",
+  },
+  {
     versie: "3.40.1",
     codenaam: "Sirocco",
     datum: "2026-11-15",

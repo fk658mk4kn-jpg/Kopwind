@@ -3,8 +3,11 @@ import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { volgendeKinderbijslag } from "@/lib/geld";
 import { vandaag, MAAND_NAMEN } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 export function generateMetadata() {
   if (IS_EN) return {};
@@ -17,7 +20,8 @@ export function generateMetadata() {
   };
 }
 
-export default function KinderbijslagPagina() {
+export default async function KinderbijslagPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const v = volgendeKinderbijslag(nu);

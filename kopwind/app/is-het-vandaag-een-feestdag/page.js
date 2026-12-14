@@ -3,8 +3,11 @@ import { notFound } from "next/navigation";
 import RekenPagina from "@/components/reken/RekenPagina";
 import { IS_EN } from "@/lib/i18n/locale";
 import { vandaag, feestdagenLijst, vergelijk, dagenTussen, datumTekst, dagNaam, sleutel } from "@/lib/aftellen/datums";
+import { verversNaMiddernacht } from "@/lib/server/verversing";
 
-export const revalidate = 3600;
+// v3.41.0: statisch, en ververst bij de eerste aanvraag na middernacht
+// (verversNaMiddernacht hieronder) in plaats van elk uur.
+export const revalidate = false;
 
 function stand(nu) {
   const lijst = [...feestdagenLijst(nu.j), ...feestdagenLijst(nu.j + 1)].filter((f) => f.vrij !== "nee");
@@ -26,7 +29,8 @@ export function generateMetadata() {
   };
 }
 
-export default function VrijeDagPagina() {
+export default async function VrijeDagPagina() {
+  await verversNaMiddernacht();
   if (IS_EN) notFound();
   const nu = vandaag();
   const { vandaagF, volgende } = stand(nu);
