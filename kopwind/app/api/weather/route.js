@@ -12,6 +12,8 @@ import { haalHourly } from "@/lib/server/externe";
 import { valideerVelden } from "@/lib/engine/weather";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);

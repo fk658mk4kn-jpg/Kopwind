@@ -54,6 +54,8 @@ import { BASIS_VELDEN } from "@/lib/engine/weerbasis";
 import { fmtCijfer } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 

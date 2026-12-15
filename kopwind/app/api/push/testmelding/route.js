@@ -11,6 +11,8 @@ import { verstuurNaarAbos, pushGeconfigureerd } from "@/lib/server/push";
 import { hashCode } from "@/lib/server/codes";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 export const runtime = "nodejs";
 
 export async function POST(request) {

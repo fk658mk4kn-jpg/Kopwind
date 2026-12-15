@@ -12,6 +12,8 @@ import { SITE_URL } from "@/lib/site";
 import { IS_EN } from "@/lib/i18n/locale";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 
 const KOPPEN = {
   "Access-Control-Allow-Origin": "*",

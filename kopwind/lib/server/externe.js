@@ -23,7 +23,7 @@ async function viaOsrm(from, to) {
     `https://routing.openstreetmap.de/routed-bike/route/v1/driving/` +
     `${from[1]},${from[0]};${to[1]},${to[0]}` +
     `?overview=full&geometries=geojson&alternatives=3`;
-  const res = await fetch(url, { headers: { "User-Agent": "fietscheck-persoonlijk" } });
+  const res = await fetch(url, { headers: { "User-Agent": "fietscheck-persoonlijk" }, cache: "no-store" });
   if (!res.ok) throw new Error(`OSRM gaf ${res.status}`);
   const data = await res.json();
   if (!Array.isArray(data.routes) || !data.routes.length) {
@@ -83,7 +83,10 @@ export async function haalHourly(lat, lon, velden = STANDAARD_VELDEN, dagen = 4,
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&hourly=${encodeURIComponent(v)}` +
     `&wind_speed_unit=kmh&timezone=Europe%2FAmsterdam&forecast_days=${d}`;
-  const res = fetchOpties ? await fetch(url, fetchOpties) : await fetch(url);
+  // v3.41.1: zonder opties altijd no-store. Een fetch zonder cache-optie kwam
+  // in de Data Cache van Vercel terecht, en die blijft over deploys heen
+  // bestaan: /api/weather gaf voor sommige punten weer van een maand oud.
+  const res = await fetch(url, fetchOpties ?? { cache: "no-store" });
   if (!res.ok) throw new Error(`Open-Meteo gaf ${res.status}`);
   const data = await res.json();
   return data.hourly;
@@ -103,7 +106,7 @@ export async function haalMinutely(lat, lon, dagen = 1) {
     `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
     `&minutely_15=${encodeURIComponent(velden)}` +
     `&timezone=Europe%2FAmsterdam&forecast_days=${d}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`Open-Meteo (minutely) gaf ${res.status}`);
   const data = await res.json();
   return data.minutely_15;
@@ -116,7 +119,7 @@ export async function haalLuchtHourly(lat, lon, velden, dagen = 5) {
     `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
     `&hourly=${encodeURIComponent(v)}` +
     `&timezone=Europe%2FAmsterdam&forecast_days=${d}`;
-  const res = await fetch(url);
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) throw new Error(`Air Quality API gaf ${res.status}`);
   const data = await res.json();
   return data.hourly;

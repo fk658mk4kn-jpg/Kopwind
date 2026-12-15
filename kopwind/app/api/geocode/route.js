@@ -10,6 +10,8 @@
  */
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -20,7 +22,7 @@ export async function GET(request) {
   try {
     if (lat && lon) {
       const url = `https://photon.komoot.io/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`;
-      const res = await fetch(url, { headers: { "User-Agent": "kopwind-persoonlijk" } });
+      const res = await fetch(url, { headers: { "User-Agent": "kopwind-persoonlijk" }, cache: "no-store" });
       if (!res.ok) throw new Error(`Photon reverse gaf ${res.status}`);
       const data = await res.json();
       return Response.json({ results: mapFeatures(data.features).slice(0, 1) });
@@ -33,7 +35,7 @@ export async function GET(request) {
     const url =
       `https://photon.komoot.io/api/?q=${encodeURIComponent(q)}` +
       `&limit=6&lat=52.1&lon=5.3`; // bias naar het midden van Nederland
-    const res = await fetch(url, { headers: { "User-Agent": "kopwind-persoonlijk" } });
+    const res = await fetch(url, { headers: { "User-Agent": "kopwind-persoonlijk" }, cache: "no-store" });
     if (!res.ok) throw new Error(`Photon gaf ${res.status}`);
     const data = await res.json();
     return Response.json({ results: mapFeatures(data.features) });

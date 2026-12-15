@@ -15,6 +15,8 @@ import { TOOLS } from "@/lib/tools";
  */
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 
 const DAG_RE = /^\d{4}-\d{2}-\d{2}$/;
 

@@ -51,3 +51,23 @@ test("OG-afbeeldingen per check worden bij de build gemaakt", () => {
   assert.match(og, /export function generateStaticParams/);
   assert.match(og, /export const dynamicParams = false/);
 });
+
+test("v3.41.1: externe GET-aanroepen gaan nooit via de Data Cache", () => {
+  const ext = readFileSync(new URL("../lib/server/externe.js", import.meta.url), "utf8");
+  for (const m of ext.matchAll(/await fetch\(([^;]*?)\);/gs)) {
+    const aanroep = m[1];
+    if (/method: "POST"/.test(aanroep)) continue;
+    assert.match(aanroep, /no-store|fetchOpties/, `fetch zonder no-store: ${aanroep.slice(0, 60)}`);
+  }
+  const api = new URL("../app/api/", import.meta.url).pathname;
+  const loop = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) loop(`${dir}/${e.name}`);
+      else if (e.name === "route.js") {
+        const s = readFileSync(`${dir}/${e.name}`, "utf8");
+        if (s.includes('dynamic = "force-dynamic"')) assert.match(s, /fetchCache = "force-no-store"/, `${dir} mist fetchCache`);
+      }
+    }
+  };
+  loop(api);
+});

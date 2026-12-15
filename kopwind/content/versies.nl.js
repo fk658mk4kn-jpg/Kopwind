@@ -6,6 +6,12 @@
 
 export const VERSIES = [
   {
+    versie: "3.41.1",
+    codenaam: "Bora",
+    datum: "2026-12-14",
+    zin: "De live check kreeg voor sommige plaatsen weer van weken oud binnen en gaf dan een foutmelding. Het weer komt nu altijd vers binnen.",
+  },
+  {
     versie: "3.41.0",
     codenaam: "Bora",
     datum: "2026-12-14",

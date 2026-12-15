@@ -14,6 +14,8 @@ import { dbGeconfigureerd, dbSelect, dbInsert, dbPatch } from "@/lib/server/db";
 import { maakCode, hashCode } from "@/lib/server/codes";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 export const runtime = "nodejs";
 
 function nietGeconfigureerd() {

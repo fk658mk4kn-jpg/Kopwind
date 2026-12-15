@@ -11,6 +11,8 @@
 import { haalRoutes } from "@/lib/server/externe";
 
 export const dynamic = "force-dynamic";
+// v3.41.1: nooit uit de Data Cache lezen of erin schrijven.
+export const fetchCache = "force-no-store";
 
 export async function POST(request) {
   let body;

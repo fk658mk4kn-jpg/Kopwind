@@ -3199,3 +3199,27 @@ precies 100 pagina's, met datum in het stempel.
 home, toolpagina, kern- en gewone stadpagina, aftelpagina, weeknummer,
 twee van-naar-routes 200, onbekend pad 404, OG-afbeeldingen 200 als
 PNG met het juiste lettertype.
+
+## Run 22b (2026-12-14, v3.41.1 "Bora"): verouderd weer uit de Data Cache
+
+**Waarom:** de controle na de push van v3.41.0 vond dat de check op
+/terrasweer/zwolle "Geen bruikbare weerdata ontvangen" gaf. /api/weather
+antwoordde met status 200 en x-vercel-cache MISS, maar met uurwaarden van
+11 tot 15 november; voor Utrecht van 8 tot 12 november. Amsterdam en een
+aanvraag met een andere veldenset waren wel vers.
+
+**Oorzaak:** de Open-Meteo-aanroepen in lib/server/externe.js hadden geen
+cache-optie. Zo'n fetch komt in Next 14 in de Data Cache, en die blijft
+op Vercel over deploys heen bestaan. Elke combinatie van punt, velden en
+dagen die ooit zo was opgeslagen, bleef dat antwoord geven.
+force-dynamic op de route hield dat niet tegen. lib/server/db.js had al
+cache no-store, daarom had Supabase er geen last van.
+
+**Fix:** no-store op alle GET-aanroepen in externe.js en in
+/api/geocode; haalHourly gebruikt alleen de meegegeven opties van
+ServerAntwoord (drie uur verversen). Alle API-routes met force-dynamic
+krijgen daarnaast fetchCache force-no-store. Een test controleert beide.
+
+**Let op:** de oude items in de Data Cache worden niet meer gelezen,
+maar staan er nog. Wie ze wil weghalen: Vercel, project, Settings, Data
+Cache, Purge. Niet nodig voor de werking.
